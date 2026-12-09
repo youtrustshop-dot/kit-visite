@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Kit visite</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#f2f5f3;color:#16231e}
+p{max-width:30ch;text-align:center;padding:0 16px}@media (prefers-color-scheme:dark){body{background:#0e1613;color:#e4ece8}}</style></head>
+<body><p id="m">Apro il kit...</p>
+<script>
+(async () => {
+  const m = document.getElementById("m");
+  const h = new URLSearchParams(location.hash.slice(1));
+  let k = h.get("k");
+  try { if (k) localStorage.setItem("kit-k", k); else k = localStorage.getItem("kit-k"); } catch (e) {}
+  if (!k) { m.textContent = "Serve il link completo, quello con la chiave alla fine."; return; }
+  try {
+    const b = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+    const buf = new Uint8Array(await (await fetch("dati.bin", { cache: "no-cache" })).arrayBuffer());
+    const key = await crypto.subtle.importKey("raw", b(k), "AES-GCM", false, ["decrypt"]);
+    const chiaro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
+    if (h.get("k")) history.replaceState(null, "", location.pathname + "#home");
+    const html = new TextDecoder().decode(chiaro);
+    document.open(); document.write(html); document.close();
+  } catch (e) { m.textContent = "Il kit non si apre: il link non è completo o il file non si è caricato. Riapri il link completo."; }
+})();
+</script></body></html>
