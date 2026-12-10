@@ -12,7 +12,7 @@ p{max-width:30ch;text-align:center;padding:0 16px}@media (prefers-color-scheme:d
   try { if (k) localStorage.setItem("kit-k", k); else k = localStorage.getItem("kit-k"); } catch (e) {}
   // &zona=Palermo dopo la chiave apre il kit su quella zona (la scelta resta sul telefono)
   const z = h.get("zona");
-  try { if (z === "Palermo" || z === "Versilia") localStorage.setItem("kit-zona", JSON.stringify(z)); } catch (e) {}
+  try { if (["Versilia", "Palermo", "Bagheria-Termini"].includes(z)) localStorage.setItem("kit-zona", JSON.stringify(z)); } catch (e) {}
   if (!k) { m.textContent = "Serve il link completo, quello con la chiave alla fine."; return; }
   try {
     const b = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
